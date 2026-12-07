@@ -557,6 +557,8 @@ const syncDialog = {
           alertDialog("Selection not allowed here. Use Copy instead")
           return;
         }
+        this.updateCounter(0)
+        document.getElementById("treeSyncFooter").style.display="none"
         const recursive = this.recursiveCheck.checked;
         if(!recursive) {
           compare(false); 
@@ -621,16 +623,6 @@ var topDup = function (target) {
 	sendFromInterface(b);
 }
 
-/*
-var topCopyRename = function() {
-  let namelist = getSelected('lcontent');
-	if(namelist.length != 1) {
-	  alertDialog("Select just one file to copy under a new name");
-	  return;
-	} 
-  copyRename(namelist[0]);
-}  
-*/
 
 function checkSelected() {
   let namelist = getSelectedNames('lcontent');
@@ -967,6 +959,7 @@ var panelDelete = function(target) {
 	
   confirmDialog(message, function(answer) {
       if(answer !== false) {
+        saveScroll(target)        
         sendFromInterface({ 'command': 'unlink', 'list': namelist, 'target': target, 'fullpath': false });
       }
   });

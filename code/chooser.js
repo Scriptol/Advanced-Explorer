@@ -399,8 +399,13 @@ const selectionMemory = {
   rcontent: {}  
 }
 
-function saveSelection(target, currentPath, name) {
+function saveSelection(target, name) {
   if (!name) return
+  let currentPath;
+  if(target== "lcontent")
+    currentPath = getLeftPath()
+  else
+    currentPath = getRightPath()  
 
   selectionMemory[target][currentPath] = name
 }
@@ -425,9 +430,14 @@ function restoreSelection(target, newPath) {
 }
 
 
-function saveScroll(target, currentPath) {
+function saveScroll(target) {
   const list = document.getElementById(target + "list")
   if (!list) return
+  let currentPath;
+  if(target== "lcontent")
+    currentPath = getLeftPath()
+  else
+    currentPath = getRightPath()   
   scrollMemory[target][currentPath] = list.scrollTop
 }
 
@@ -443,12 +453,9 @@ function chDir(filepath, target) {
 	if((filepath.length > 8) && filepath.slice(0, 8) == "file:///") {
 		filepath = filepath.slice(8);
   }  
-  if(target== "lcontent")
-    currentPath = getLeftPath()
-  else
-    currentPath = getRightPath()
-  saveSelection(target, currentPath, filepath)
-  saveScroll(target, currentPath)
+
+  saveSelection(target, filepath)
+  saveScroll(target)
  
 	sendFromInterface({
       'file': 'code/chooser.js', 
@@ -1068,13 +1075,7 @@ function fSel(element, panel) {
   px.onclick=function() { elementClip(element, panel); };
   px.setAttribute('class', 'ctxline');
   px.innerHTML = "Clipboard"; 
-/*
-  let fd = document.createElement('p');
-  d.appendChild(fd);
-  fd.onclick=function() { storeList(target); };
-  fd.setAttribute('class', 'ctxline');
-  fd.innerHTML = "Store list";   
-*/
+
   return false;
 }
 
