@@ -218,7 +218,7 @@ a {
     width:128x;
     min-width:128px;    
     max-width:128px;
-    min-height:40px;
+    min-height:8px;
     border:1px solid #BBB;    
     overflow:visible;
     padding:0 0 6px 0;
@@ -694,6 +694,28 @@ a {
 .bmlist p:hover {
 	color:orange;
 	font-size:15px;
+}
+
+/* filter */
+
+#lcontent {
+    position: relative;
+}
+
+#lFilterInput, #rFilterInput {
+    position: fixed;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    border: none;
+    outline: none;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: left;
+    color: white;
+	background:inherit;
+    display: none;
+    z-index: 1000;
 }
 
 /* Conteneur icône + texte */

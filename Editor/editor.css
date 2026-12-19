@@ -164,6 +164,16 @@ body {
 	color:orange;
 }
 
+#closedit {
+	margin-left:32px;
+	color:red;
+	font-weight:bold;
+}
+
+#closedit:hover {
+	color:orange;
+}
+
 #cut {
     transform:scale(1);
 }

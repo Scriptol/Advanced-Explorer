@@ -35,6 +35,7 @@ Make use of:
             <div class="edicon" id="paste"   onClick="act(this)" title="Paste  CTRL-V">📋</div>
             <div class="edicon" id="undo"    onClick="act(this)" title="Undo  CTRL-Z">↶</div>
             <div class="edicon" id="redo"    onClick="act(this)" title="Redo  CTRL-Y">↷</div>
+            <div class="edicon" id="closedit"    onClick="act(this)" title="Close editor">X</div>
             <div class="tfield" id="filename"></div>
         </div>
         <div id="editor"></div>
@@ -314,15 +315,7 @@ let config = window.parent.config;
 function recentsDisplay() {
     var div = document.getElementById("reclist");
     div.innerHTML = ""
-/*
-    if (config.sortRecents) {
-        recents.list.sort((a, b) => {
-            const fa = a[0].split(/[/\\]/).pop();
-            const fb = b[0].split(/[/\\]/).pop();
-            return fa.localeCompare(fb);
-        });
-    }
-*/
+
     let displayList = recents.list;
     if (config.sortRecents) {
         displayList = [...recents.list].sort((a, b) => {
@@ -426,7 +419,10 @@ function act(element) {
             break;	
         case "redo":
             editor.redo();
-            break;	
+            break;
+        case "closedit":
+            top.displayEditor(null) 
+            break;
         default:
             alertDialog("Unknown command");
         }			

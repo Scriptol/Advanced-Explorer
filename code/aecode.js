@@ -209,8 +209,9 @@ var rightDirs;
 var rightSize;
 
 function processDirdata(jobj) {
-  const target = jobj.target;
-  fileList(jobj, AExplorerSort[target]);
+  const panel = jobj.target;
+  originalData[panel] = jobj;
+  fileList(jobj, AExplorerSort[panel]);
 
   if(compareAfter) {
     compare(true)
@@ -259,7 +260,7 @@ ipcRenderer.on('interface', (event, data) => {
         processDirdata(jobj);
         break;   
     case 'editor':
-        displayEditor(jobj, false);
+        displayEditor(jobj);
         break;
     case 'alert':
         alertDialog(jobj.content); 
@@ -742,7 +743,7 @@ function topSync() {
   syncDialog.show()
 }
 
-function displayEditor(data, fromTop) {               
+function displayEditor(data) {               
   let dpane = document.getElementById('dirpane');
 	let epane = document.getElementById('editpane');
 	let edfra = document.getElementById('editor');
@@ -767,7 +768,7 @@ function displayEditor(data, fromTop) {
 }
 
 var topEdit = function() {
-	  displayEditor({ 'content': null, 'filename': null } , true );
+	  displayEditor({ 'content': null, 'filename': null }  );
 }
 
 function updateIni() {
@@ -899,6 +900,7 @@ function alreadyInList(parent, name) {
 
 
 function acceptRename(oldname, newname, target) {
+  saveScroll(target) 
 	sendFromInterface( { 
     'command': 'rename', 
     'target': target, 
@@ -924,7 +926,7 @@ var elementRename = function(spanitem, panelName) {
       fullPath = getLeftPath()
     else
       fullPath = getRightPath()
-    renameEntry(spanitem, newname, fullPath)
+    //renameEntry(spanitem, newname, fullPath)
     acceptRename(oldname, newname, panelName);    
   });  
 } 
@@ -1193,6 +1195,7 @@ function displayDrives(letter) {
     let id = letter + "bm"
 	  let d = document.getElementById(id);
     if (!d) return;
+
     let code = (letter == "l" ? 0 : 1);
     let blist = ""
     let i;
@@ -1204,9 +1207,11 @@ function displayDrives(letter) {
         + ")'><span class='drive-item'><span class='icodsk'>&#128436;</span>"
         + "<span class='bmname'>"+ item + "</span></span></p>"
 	  }
-  
 	  d.innerHTML = blist;
-    d.style.display="block"  
+
+    d.style.display = "block";
+    d.style.position = "relative";
+    d.style.zIndex = "1000";
 
     d.onmouseleave = () => {
         d.style.display = "none";
@@ -1479,6 +1484,8 @@ var keydownHandler = function(evt, target) {
   }
   return false;
 }
+
+
 
 function addEvent(id, func, target) {
   const x = document.getElementById(id);

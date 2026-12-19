@@ -29,7 +29,7 @@
   <span  title="Help">❓</span>
   <div class="comlist" unselectable="on">
       <p class="item"><b>Advanced Explorer</b></p>
-      <p class="item">Version 8.7</p>
+      <p class="item">Version 8.8</p>
       <p class="item">&copy; 2001-2026 D. Sureau</p>
       <p class="item" data-type="helpen"><a href="https://www.scriptol.com/scripts/advanced-explorer-manual.php">English manual</a></p>
       <p class="item" data-type="helpfr"><a href="https://www.scriptol.fr/scripts/advanced-explorer-manuel.php">Manuel français</a></p>  
@@ -59,6 +59,14 @@
     <div class="panicon" id="lcomp" title="Compare files"><span>&#128471;</span></div>
     <div class="panicon" id="lcopy" title="Copy to the right panel"><span>⇨</span></div>			
     <div class="panicon" id="ldel" title="Delete selected files and dirs">&#128465;</div>  
+    
+    <div class="popmenu">
+      <div class="panicon" title="Filters">&#128269;</div>
+      <span class="poplist">
+        <p onclick='showFilterInput("l")'>Filter</p>  
+      </span>    
+    </div> 
+    
     <div class="popmenu">
       <div class="panicon" id="lbox" title="Scripts">&#128230;</div>
       <span class="poplist">
@@ -94,7 +102,13 @@
     <div class="panicon" id="rcreate" title="Create a subdirectory">&#128193;</div>
     <div class="panicon" id="rcomp" title="Compare files"><span>&#128471;</span></div>
     <div class="panicon" id="rcopy" title="Copy to the left panel"><span>⇦</span></div>		
-    <div class="panicon" id="rdel" title="Delete selected files and dirs">&#128465;</div>  
+    <div class="panicon" id="rdel" title="Delete selected files and dirs">&#128465;</div>
+    <div class="popmenu">
+      <div class="panicon" title="Filters">&#128269;</div>
+      <span class="poplist">
+        <p onclick='showFilterInput("r")'>Filter</p>  
+      </span>    
+    </div>       
     <div class="popmenu">
       <div class="panicon" id="rbox" title="Scripts">&#128230;</div>
       <span class="poplist">
@@ -244,6 +258,31 @@ function fillBoxMenus() {
 }
 
 
+const filterInputs = {};
+function addFilterInput(panel) {
+    const letter = panel[0];
+    const input = document.createElement("input");
+    filterInputs[letter] = input;
+    input.id = letter + "FilterInput";
+    input.type = "text";
+    
+    input.addEventListener("keydown", function(e) {
+        if(e.key === "Enter") {
+            e.preventDefault();
+            let filter = this.value.trim();
+            filter = filter.replace("Filter:", "");
+            this.style.display = "none";
+            applyFilter(panel, filter);
+        }
+        else if(e.key === "Escape") {
+            e.preventDefault();
+            this.style.display = "none";
+        }
+    });
+    document.body.appendChild(input);
+}
+
+
 
 function startExplorer() {
     ChooserDrag = AExplorerDrag;
@@ -263,6 +302,9 @@ function startExplorer() {
     fileButton('rcontent', rpath);
     fillBoxMenus()
     buildEvents(); 
+    addFilterInput('lcontent')
+    addFilterInput('rcontent')
+
 }
 
 

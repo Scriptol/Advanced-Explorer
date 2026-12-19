@@ -175,7 +175,7 @@ function buildLink(filepath, fname, panelid, size, filedate, ext) {
     return balise;
 }
 
-
+/*
 function renameDir(el, newname) {
     el.dataset.name = newname;
     const iconSpan = el.querySelector(".ficon");
@@ -210,7 +210,7 @@ function renameEntry(el, newname, fullPath) {
   else
     renameFile(el, newname, fullPath)
 }
-
+*/
 
 /*
  File Display
@@ -273,6 +273,11 @@ function formatNumber(n) {
 
 // Display list of files in lcontent or rcontent
 
+let originalData = {
+    lcontent: null,
+    rcontent: null
+};
+
 function fileList(content, sortMode = 0) {
 	let target = content.target;
 	insidezip[target]=content.iszip;
@@ -285,7 +290,7 @@ function fileList(content, sortMode = 0) {
   
 	let listid = target + "list";
   let infoid = target + 'infos';  
-	let dir = content.list;
+	let dir = [ ...content.list];
     switch(sortMode) {
     case SORT_BY_SIZE:
         dir.sort(sortBySize);
@@ -366,6 +371,70 @@ function fileList(content, sortMode = 0) {
   restoreSelection(target, currentPath)
 }
 
+
+// filtrer les noms
+
+
+function filterFileList(content, filter) {
+    filter = (filter || "").toLowerCase().trim();
+
+    const result = { ...content };
+
+    if (filter.startsWith(".")) filter = "*" + filter;
+    if (filter.endsWith(".")) filter = filter + "*";    
+
+    result.list = content.list.filter(item => {
+        if (item[0] === "dir") return true;
+        const filename = item[1].toLowerCase();
+        if (filter.startsWith("*.")) {
+            return filename.endsWith(filter.substring(1));
+        }
+    
+        if (filter.endsWith(".*")) {
+            return filename.startsWith(filter.slice(0, -2));
+        }
+
+        return filename.includes(filter);
+    });
+
+    return result;
+}
+
+
+function applyFilter(panel, filter) {
+  currentFilter = filter;
+  if (!filter || filter === "*" || filter === "*." || filter === "." || filter === "*.*" ) {
+      return 
+  }   
+
+  const obj = originalData[panel];
+  if (!obj) return; 
+
+  const filteredList = filterFileList(obj, filter)
+  fileList(filteredList, AExplorerSort[panel]);
+}
+
+let currentFilter = null
+
+function showFilterInput(letter) {
+    const input = filterInputs[letter];
+    const panel = letter + "content"
+
+    const rect = document.getElementById(panel).getBoundingClientRect();
+    input.style.left = (rect.left + rect.width / 2) + "px";
+    input.style.top = (rect.top + rect.height / 2) + "px";
+    input.style.width = (rect.width * 0.6) + "px";
+
+    input.style.display = "block";
+    input.value = currentFilter || "Filter:";    
+    input.focus();
+    input.select();
+}
+
+function hideFilterInput(letter) {
+    const input = filterInputs[letter];
+    input.style.display = "none";
+}
 
 // set entries draggables
 
@@ -1265,8 +1334,8 @@ function getSelectedNames(src) {
   Return the list of  filename or dirnames
 */
 
-function getAllNames(src) {  
-  let source = document.getElementById(src);
+function getAllNames(panel) {  
+  let source = document.getElementById(panel);
   let namelist = new Array();
 	let parent = source.firstChild;	
 	let child = parent.firstChild.firstChild; 
